@@ -3344,7 +3344,7 @@ function splashScreen(next){
   setTimeout(fin,2600);
 }
 function firstScreen(){
-  setView('<div class="card center"><div class="hero" style="justify-content:center;margin-bottom:8px">'+gimg("hi")+'<div class="bub">いっしょに 字の道を あるこう</div></div><h1>かんじの道</h1>'+
+  setView(webAnnaiHTML()+'<div class="card center"><div class="hero" style="justify-content:center;margin-bottom:8px">'+gimg("hi")+'<div class="bub">いっしょに 字の道を あるこう</div></div><h1>かんじの道</h1>'+
     '<p class="say">1回 5分。なかまと いっしょに 字の道を あるく。<br>はみ出しても だいじょうぶ。</p>'+
     '<p class="sm mute">はじめに、よぶ名前（ニックネーム）を きめよう</p>'+
     '<input class="txt" id="nm" maxlength="10" placeholder="なまえ" autocomplete="off">'+
@@ -3352,7 +3352,7 @@ function firstScreen(){
     '<p class="sm2 mute" style="margin-top:14px">きろくは この端末にだけ のこります。おうちの人は 右上から。</p></div>',{home:true,name:"first"});
   $("#go").onclick=()=>{const n=$("#nm").value.trim().slice(0,10);if(!n){$("#nm").focus();toast("なまえを いれてね");return;}
     const k=freshKid(n);store.kids=[k].concat(store.kids.filter(x=>x.name!==TEST_NAME||x.log.length));if(!store.kids.find(x=>x.name===TEST_NAME))store.kids.push(freshKid(TEST_NAME));store.cur=k.id;save();gradeScreen(k,()=>buddyScreen(k,goHome,true));};
-  later(()=>{try{$("#nm").focus();}catch(e){}},300);
+  if(!document.getElementById("webAnnai"))later(()=>{try{$("#nm").focus();}catch(e){}},300);   /* 案内が出ているときは 名前の欄に 入らない（上の案内が かくれるため） */
 }
 function gradeScreen(k,next){
   setView('<div class="card center">'+gimg("think")+'<h1>なんねんせいの 字から？</h1><p class="say">あとで じぶんでも かえられるよ</p>'+
@@ -3395,7 +3395,7 @@ function goHome(){
   const k=kid();ensureToday(k);$("#whoLbl").textContent=k.name;
   if(limitHit(k)){lockScreen();return;}
   const nextI=k.today.list.findIndex(m=>!m.done);const greet=nextI<0?"きょうの 字、ぜんぶ できた！":nextI===0?greetLine(k):"つづき、いこう";
-  let h='<div class="card"><div class="hero" style="margin-bottom:10px">'+gimg("hi")+'<div class="bub">'+(nextI===0?esc(greet):esc(k.name)+'、'+greet)+'</div></div>'+
+  let h=webAnnaiHTML()+'<div class="card"><div class="hero" style="margin-bottom:10px">'+gimg("hi")+'<div class="bub">'+(nextI===0?esc(greet):esc(k.name)+'、'+greet)+'</div></div>'+
     '<h2 class="hrow">'+esc(T("today","きょうの 字"))+' '+(store.set.kidGrade!==false?'<button class="gpill" id="gBtn">'+esc(GRADE_N[k.g])+' ▾</button>':'<small class="mute" style="font-weight:500;font-size:.7em">'+esc(GRADE_N[k.g])+'</small>')+'</h2><div class="kcards">'+
     k.today.list.map((m,i)=>{const K=kanjiOf(m.c);const r=k.ch[m.c];return '<button class="kcard'+(m.done?" done":"")+(i===nextI?" next":"")+'" data-i="'+i+'"><span class="kno">'+(m.done?"✓":i+1)+'</span><span class="ktag">'+(m.kind==="new"?"あたらしい":"もういちど")+'</span><span class="kc">'+esc(m.c)+'</span>'+kpic(m.c,"kpic")+'<span class="kw">'+esc(K.y)+'</span>'+(r&&r.best?'<span class="kst">'+starStr(r.best)+(r.kk?'<i class="kk">✎'+r.kk+'</i>':'')+'</span>':'')+'</button>';}).join("")+'</div>';
   if(nextI<0)h+='<div class="row center"><button class="btn ghost" id="moreBtn"'+(k.today.extra>=2?' disabled':'')+'>もう1字 あるく</button></div>';
@@ -3952,6 +3952,22 @@ function senseiArrive(){
     [{t:"あとで",ghost:true},{t:"この "+ks.length+"字で はじめる",f:()=>walkOne(ks[0],steps,{list:ks,i:0})}]);
   window.__sensei={ks,t};return true;
 }
+/* ===================== Web版への案内（2026-11-19 利用者のDM「iPadで開くたびにリセットされる」）=====================
+   GAS版は Googleの別ドメインの枠の中で動くので、iPad・iPhone・Macの Safari は 閉じるたびに 記録を すてる。
+   GAS版を Apple の端末で開いたときだけ、ホームの いちばん上に Web版（GitHub Pages）への 案内を出す。
+   Web版（枠なし）・プレビュー・ほかの端末には 出さない。先生の字のリンク（?k=&t=）は そのまま 引きつぐ */
+const WEB_URL="https:"+"/"+"/kawaitomohiro.github.io/kanji-michi/";
+function inGasFrame(){if(window.__TEST_GAS)return true;try{return window.parent!==window&&String(window.parent.KK_BASE||"").indexOf("script.google")>=0;}catch(e){return false;}}
+function isApple(){if(window.__TEST_APPLE)return true;const u=navigator.userAgent||"";
+  if(/iPad|iPhone|iPod/.test(u))return true;if(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)return true;   /* iPadOS は Mac のふりをする */
+  return /Safari/.test(u)&&!/Chrome|Chromium|CriOS|Edg|Firefox|FxiOS/.test(u);}
+function webAnnaiURL(){const p=senseiParam();let q="";if(p&&p.k){q="?k="+encodeURIComponent(p.k)+(p.t?"&t="+encodeURIComponent(p.t):"");}return WEB_URL+q;}
+function webAnnaiHTML(){if(!inGasFrame()||!isApple())return "";
+  return '<div class="card" id="webAnnai" style="border:3px solid #e07a2f;background:#fff4e6">'+
+    '<h2 style="margin:0 0 6px">この ページでは きろくが のこりません</h2>'+
+    '<p class="say" style="margin:0 0 10px">iPad・iPhone・Mac の Safari では、とじると はじめに もどってしまいます。<br>きろくが のこる あたらしい ページを つかってください。</p>'+
+    '<div class="row center"><a class="btn big" id="webAnnaiGo" href="'+esc(webAnnaiURL())+'" target="_blank" rel="noopener" style="text-decoration:none">あたらしい ページを ひらく</a></div>'+
+    '<p class="sm mute" style="margin:8px 0 0">おうちの かたへ：ひらいたら Safari の 共有ボタン →「ホーム画面に追加」を すると、つぎから アイコンで ひらけます。いまの きろくは うつせないので、はじめからに なります。</p></div>';}
 /* ===================== おうちの人の画面（通級の先生も同じ） ===================== */
 let pinFail=0,pinLockUntil=0;
 function parentGate(){
