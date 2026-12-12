@@ -507,6 +507,27 @@ html[data-calm="1"] .ftile.pop{animation:none}
 .fcz i{font-style:normal;font-size:.5em;color:var(--accent);font-family:var(--head)}
 html[data-ui="pixel"] .fgp,html[data-ui="pixel"] .fchip,html[data-ui="pixel"] .fmode,html[data-ui="pixel"] .fmt,html[data-ui="pixel"] .fallsel,html[data-ui="pixel"] .fcz,html[data-ui="pixel"] .fqx{border-radius:0 !important}
 html[data-ui="chic"] .fchip,html[data-ui="chic"] .fallsel{border-radius:8px}
+/* ---- 版25 ほぞんした リスト ---- */
+.plists{margin:0 0 10px;padding:10px 12px 8px;border:2px solid var(--line);border-radius:16px;background:var(--surface2)}.plists[hidden]{display:none}
+.lshead{display:flex;align-items:baseline;gap:4px 8px;margin:0 0 6px;flex-wrap:wrap}.lshead b,.lshead .glink{white-space:nowrap}.lshead b{font-size:.9em}.lshead small{font-size:.7em}.lshead .glink{margin-left:auto;font-size:.68em}
+.lchip{flex:none;display:flex;align-items:stretch;border:2px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden;max-width:250px}
+.lchip.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.lcb{border:0;background:none;color:var(--ink);text-align:left;padding:6px 4px 6px 12px;min-height:52px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.lcb b{font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}.lcb small{font-size:.66em;color:var(--mute);white-space:nowrap;font-family:var(--kanji)}
+.lcm{border:0;border-left:1.5px solid var(--line);background:none;color:var(--mute);font-weight:800;min-width:40px;font-size:1em}
+.lsw .fs1{flex-wrap:nowrap}
+.lsave{border:2px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:999px;font-weight:800;font-size:.66em;padding:6px 12px;min-height:38px;white-space:nowrap;margin-left:auto}
+.pbtop .lsave+.glink{margin-left:4px}
+.lsundo{position:fixed;left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--paper);border-radius:16px;padding:8px 10px 8px 18px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:calc(100vw - 24px);font-weight:700;font-size:.9em}
+.lsundo span{min-width:0;font-size:.85em;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}.lsundo .btn{min-height:42px;white-space:nowrap;flex:none}
+.lsprev{justify-content:flex-start;margin:0 0 10px;max-height:150px;overflow:auto}.lsprev span{font-size:1em;padding:3px 10px}
+.lslab{display:block}.lslab .txt{max-width:none;width:100%;margin-top:4px;font-size:1.05em}
+.lstrash{display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow:auto}
+.lsrow{display:flex;align-items:center;gap:10px;justify-content:space-between;border:2px solid var(--line);border-radius:12px;padding:8px 10px}.lsks{font-family:var(--kanji);font-size:.85em;word-break:break-all}
+.testpick .tlsh{margin-top:12px}
+@media (max-width:520px){.lchip{max-width:250px}.lcb b{max-width:180px}.lsave{font-size:.6em;padding:4px 10px;min-height:34px}.lsave .lsl{display:none}}
+.lsundo{width:max-content}.lsundo span{flex:1 1 auto}
+@media (max-width:520px){.lsundo{width:calc(100vw - 24px);gap:8px;padding:6px 6px 6px 14px}.lsundo .btn{font-size:.78em;padding:0 12px;min-height:40px}.pbtop{gap:6px}.pbtop .glink{font-size:.78em;padding:4px 2px}}
 .pbsub{display:flex;justify-content:center;align-items:center;gap:6px 18px;flex-wrap:wrap;margin-top:4px}.pbsub .glink{font-size:.6em;word-break:keep-all;white-space:nowrap}
 @media (min-width:700px){.fs1{flex-wrap:wrap;gap:5px}.fs1 .fchip{padding:2px 10px}}
 .pk2 small.lng{font-size:.46em;letter-spacing:-.04em;white-space:nowrap}
@@ -706,7 +727,7 @@ function clearTimers(){timers.forEach(t=>{if(t&&t._ro){try{t._ro.disconnect();}c
 function later(fn,ms){const t=setTimeout(fn,ms);timers.push(t);return t;}
 function every(fn,ms){const t=setInterval(fn,ms);timers.push(t);return t;}
 let currentScreen="home";
-function setView(html,opt){opt=opt||{};if(typeof refreshIMG==="function")refreshIMG();
+function setView(html,opt){opt=opt||{};{const u=document.getElementById("lsUndo");if(u)u.remove();}if(typeof refreshIMG==="function")refreshIMG();
   clearTimers();busy=false;closeModal();stopSay();document.querySelectorAll(".fb,.confetti,.fx").forEach(x=>x.remove());
   view().innerHTML=html;view().scrollTop=0;
   $("#homeBtn").hidden=!!opt.home;currentScreen=opt.name||"";document.body.classList.toggle("parent",opt.name==="parent");
@@ -3681,16 +3702,17 @@ const MATOME_N=20;
 function testMarkKaku(st,help){return help>0?"△":st>=3?"◎":"○";}
 function testMarkYomu(miss){return miss===0?"◎":miss===1?"○":"△";}
 function testRanges(k){ensureToday(k);const g=k.g;
-  return [["today","きょうの 字",k.today.list.map(m=>m.c)],["list","じぶんの リスト",(k.myList||[]).slice()],["walked","あるいた字",learnedChars(k)],["grade",GRADE_N[g]+" ぜんぶ",gradeChars(g)]];}
+  return [["today","きょうの 字",k.today.list.map(m=>m.c)],["list","じぶんの リスト",(k.myList||[]).slice()],["walked","あるいた字",learnedChars(k)],["grade",GRADE_N[g]+" ぜんぶ",gradeChars(g)]].concat(myLists(k).map(x=>["L"+x.id,x.name,x.ks.slice(),1]));}
 /* まとめテストの字：その学年で あるいた字が 10字 以上なら その字だけ */
 function matomeChars(k,g){const L=learnedInGrade(k,g);return L.length>=10?L:gradeChars(g);}
 function testScreen(sel){
   const k=kid();if(limitHit(k)){lockScreen();return;}leaveLesson();sel=sel||{};
   const R=testRanges(k);let mode=sel.mode||"normal",rg=sel.rg||(learnedChars(k).length>=3?"walked":"today"),cnt=sel.cnt||5,kd=sel.kd||"mix",mg=sel.mg||k.g;
-  if(!R.find(x=>x[0]===rg)[2].length)rg="today";
+  {const fr=R.find(x=>x[0]===rg);if(!fr||!fr[2].length)rg="today";}
   setView('<div class="card center testpick">'+gimg("think")+'<h1>テストで ためそう</h1><p class="say">道も うすい字も ない。まちがえても だいじょうぶ</p>'+
     '<div class="seg tmode" id="tMd"><button data-m="normal">ふつうの テスト</button><button data-m="matome">まとめテスト '+MATOME_N+'もん</button></div>'+
-    '<div id="tNorm"><h3>どの字で？</h3><div class="seg" id="tRg">'+R.map(x=>'<button data-r="'+x[0]+'"'+(x[2].length?'':' disabled')+'>'+esc(x[1])+'<small class="tcn">'+x[2].length+'字</small></button>').join("")+'</div></div>'+
+    '<div id="tNorm"><h3>どの字で？</h3><div class="seg" id="tRg">'+R.filter(x=>!x[3]).map(x=>'<button data-r="'+x[0]+'"'+(x[2].length?'':' disabled')+'>'+esc(x[1])+'<small class="tcn">'+x[2].length+'字</small></button>').join("")+'</div>'+
+    (R.some(x=>x[3])?'<h3 class="tlsh">ほぞんした リスト</h3><div class="seg tls" id="tRg2">'+R.filter(x=>x[3]).map(x=>'<button data-r="'+esc(x[0])+'">'+esc(x[1])+'<small class="tcn">'+x[2].length+'字</small></button>').join("")+'</div>':'')+'</div>'+
     '<div id="tMat"><h3>どの学年？</h3><div class="seg" id="tMg">'+GRADES.map(g=>'<button data-g="'+g+'">'+GRADE_N[g]+'<small class="tcn">あるいた '+learnedInGrade(k,g).length+'字</small></button>').join("")+'</div><p class="sm2 mute" id="tMnote" style="margin:6px 0 0"></p></div>'+
     '<div class="kwlist tprev" id="tPrev"></div>'+
     '<h3>どんな もんだい？</h3><div class="seg" id="tKd">'+TEST_KINDS.map(x=>'<button data-k="'+x[0]+'">'+x[1]+'</button>').join("")+'</div>'+
@@ -3699,12 +3721,12 @@ function testScreen(sel){
     ((k.tests||[]).length?'<p class="sm2 mute" style="margin-top:10px">まえの テスト：'+esc(testLine(k.tests[k.tests.length-1]))+'</p>':'')+'</div>',{name:"testpick"});
   const chars=()=>mode==="matome"?matomeChars(k,mg):R.find(x=>x[0]===rg)[2];
   const draw=()=>{const P=(s,a,v)=>view().querySelectorAll(s+" button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[a])===String(v)));
-    P("#tMd","m",mode);P("#tRg","r",rg);P("#tCn","n",cnt);P("#tKd","k",kd);P("#tMg","g",mg);
+    P("#tMd","m",mode);P("#tRg","r",rg);P("#tRg2","r",rg);P("#tCn","n",cnt);P("#tKd","k",kd);P("#tMg","g",mg);
     $("#tNorm").hidden=mode!=="normal";$("#tCnW").hidden=mode!=="normal";$("#tMat").hidden=mode!=="matome";
     if(mode==="matome"){const L=learnedInGrade(k,mg).length;$("#tMnote").textContent=L>=10?"あるいた "+L+"字から "+MATOME_N+"もん":"あるいた字が すくないので "+GRADE_N[mg]+"の字 ぜんぶから "+MATOME_N+"もん";}
     const cs=chars();$("#tPrev").innerHTML=cs.slice(0,20).map(c=>'<span>'+esc(c)+'</span>').join("")+(cs.length>20?'<span>…</span>':'');};
   view().querySelectorAll("#tMd button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;sfxTap();draw();});
-  view().querySelectorAll("#tRg button").forEach(b=>b.onclick=()=>{if(b.disabled)return;rg=b.dataset.r;sfxTap();draw();});
+  view().querySelectorAll("#tRg button,#tRg2 button").forEach(b=>b.onclick=()=>{if(b.disabled)return;rg=b.dataset.r;sfxTap();draw();});
   view().querySelectorAll("#tMg button").forEach(b=>b.onclick=()=>{mg=+b.dataset.g;sfxTap();draw();});
   view().querySelectorAll("#tCn button").forEach(b=>b.onclick=()=>{cnt=+b.dataset.n;sfxTap();draw();});
   view().querySelectorAll("#tKd button").forEach(b=>b.onclick=()=>{kd=b.dataset.k;sfxTap();draw();});
@@ -3949,7 +3971,7 @@ function senseiQR(url){try{const q=qrcode(0,"M");q.addData(url);q.make();return 
 /* くばる 画面（えらんだ字の リンクと QR） */
 function senseiShare(){
   const k=kid();const ks=(k.myList||[]).slice(0,SENSEI_MAX);if(!ks.length){toast("さきに 字を えらんでね");return;}
-  let name=(k.sensei&&k.sensei.t)||"";
+  const cl=k.listId&&typeof listById==="function"&&listById(k.listId);let name=(cl&&!cl.del&&listSameKs(cl.ks,ks)&&cl.name)||(k.sensei&&k.sensei.t)||"";
   const draw=()=>{const url=senseiURL(ks,name.trim().slice(0,20));
     m.querySelector("#sUrl").value=url;m.querySelector("#sQr").innerHTML=senseiQR(url);};
   const m=modal("この字を くばる（先生・おうちの人）",
@@ -3972,10 +3994,13 @@ function senseiArrive(){
   if(senseiDone)return false;const p=senseiParam();if(!p||!p.k)return false;
   const k=kid();if(!k)return false;/* はじめて ひらいた子は 名前を きめてから（goHome で もう一度 よばれる） */
   senseiDone=true;const ks=senseiChars(p.k);if(!ks.length)return false;const t=String(p.t||"").slice(0,20);
+  /* 版25：いまの字が ほぞん されて いなければ 先に のこす（上書きで 消さない）。とどいた字も ほぞんした リストへ */
+  let lsNote="";try{const cur=(k.myList||[]).slice();if(cur.length&&!listSameKs(cur,ks)&&!myLists(k).some(y=>listSameKs(y.ks,cur))){if(myLists(k).length<LIST_MAX)listPut(k,listFreeName(k,"前の リスト "+listDefaultName().replace("の リスト","")),cur);}
+    const sx=listFromSensei(k,ks,t);lsNote=sx?"「ほぞんした リスト」にも 入れたよ":"（ほぞんした リストは "+LIST_MAX+"こで いっぱい）";}catch(e){}
   k.myList=ks.slice();k.sensei={ks,t,at:Date.now()};save();
   const steps=PICK_MODES[0][2];
   modal("",'<div class="center">'+gimg("ok")+'<h2 style="margin:6px 0">先生の字が とどいたよ</h2>'+(t?'<p class="say" style="margin:0 0 6px">'+esc(t)+'</p>':'')+
-    '<div class="kwlist" style="margin:8px 0">'+ks.map(c=>'<span>'+esc(c)+'</span>').join("")+'</div><p class="sm mute" style="margin:0">「じぶんの リスト」に 入れたよ（'+ks.length+'字）</p></div>',
+    '<div class="kwlist" style="margin:8px 0">'+ks.map(c=>'<span>'+esc(c)+'</span>').join("")+'</div><p class="sm mute" style="margin:0">「じぶんの リスト」に 入れたよ（'+ks.length+'字）</p>'+(lsNote?'<p class="sm2 mute" style="margin:4px 0 0">'+esc(lsNote)+'</p>':'')+'</div>',
     [{t:"あとで",ghost:true},{t:"この "+ks.length+"字で はじめる",f:()=>walkOne(ks[0],steps,{list:ks,i:0})}]);
   window.__sensei={ks,t};return true;
 }
@@ -4197,18 +4222,31 @@ function pickScreen(tab){
   const k=kid();if(!k.myList)k.myList=[];let more=false,open=false,undo=null,undoT=0;
   const f=findState(k);if(tab&&/^g[1-6]$/.test(tab)){f.g=+tab.slice(1);findFix(f);}
   setView('<div class="card pickcard"><h2>れんしゅうしたい字を えらぼう</h2><p class="sm mute fhelp">字を おすと えらべる。しぼりかたを かえても えらんだ字は のこるよ</p>'+
-    '<div id="finder"></div></div><div class="pickbar" id="pbar"></div>',{name:"pick"});
+    '<div id="plists" class="plists" hidden></div><div id="finder"></div></div><div class="pickbar" id="pbar"></div>',{name:"pick"});
+  /* 版25：ほぞんした リスト。よびだす・けす・上書きの あとは 7秒「もとに もどす」 */
+  let lsT=0;const lsUndo=(msg,fn)=>{let u=$("#lsUndo");if(!u){u=document.createElement("div");u.id="lsUndo";u.className="lsundo";document.body.appendChild(u);}
+    const pb=$("#pbar");u.style.bottom=((pb?pb.getBoundingClientRect().height:0)+12)+"px";
+    u.innerHTML='<span>'+esc(msg)+'</span><button class="btn ghost" id="lsUndoB">もとに もどす</button>';clearTimeout(lsT);
+    const off=()=>{clearTimeout(lsT);const x=$("#lsUndo");if(x)x.remove();};u.querySelector("#lsUndoB").onclick=()=>{off();sfxTap();fn();};lsT=setTimeout(off,7000);window.__lsUndoOff=off;};
+  const nm=(x)=>{const t=x?x.name:"";return t.length>10?t.slice(0,10)+"…":t;};
+  const lsAfter=(o)=>{o=o||{};F.refreshSel();drawLists();
+    if(o.prev){const x=listById(k.listId);lsUndo("「"+nm(x)+"」を よびだしたよ",()=>{k.myList=o.prev.slice();k.listId=o.prevId;save();F.refreshSel();drawLists();});}
+    else if(o.undoDel){const x=listById(o.undoDel);lsUndo("「"+nm(x)+"」を けしたよ",()=>{if(!listRestore(k,o.undoDel)){listsFail();return;}drawLists();});}
+    else if(o.over&&o.saved){lsUndo("「"+nm(o.saved)+"」を 上書きしたよ",()=>{if(!listUndoOver(o.saved.id)){listsFail();return;}drawLists();toast("前の字に もどしたよ");});}};
+  const drawLists=()=>listsStrip($("#plists"),k,(act,x)=>{if(act==="load")listLoad(k,x,lsAfter);else if(act==="menu")listMenu(k,x,lsAfter);else listTrash(k,lsAfter);});
+  window.__listsRedraw=()=>{if(currentScreen==="pick")drawLists();};
   const bar=()=>{const n=k.myList.length;const pb=$("#pbar");if(!pb)return;
     if(!n&&undo){pb.innerHTML='<div class="pbundo"><span>'+undo.length+'字 はずしたよ</span><button class="btn ghost" id="pundo">もとに もどす</button></div>';
       $("#pundo").onclick=()=>{k.myList=undo;undo=null;save();sfxTap();F.refreshSel();};return;}
     pb.innerHTML='<div class="pbtop"><b>'+(n?'えらんだ字 '+n+'<small class="mute fmax">/30</small>':'字を おすと ここに 入るよ')+'</b>'+
-      (n?'<button class="glink" id="pclr">ぜんぶ はずす</button><button class="glink fcmore" id="pcmore" hidden></button>':'')+'</div>'+
+      (n?'<button class="lsave" id="pSave"><span class="lsl">名前を つけて </span>ほぞん</button><button class="glink" id="pclr">ぜんぶ はずす</button><button class="glink fcmore" id="pcmore" hidden></button>':'')+'</div>'+
       (n?'<div class="fchosen'+(open?" open":"")+'" id="pchosen">'+k.myList.map(c=>'<button class="fcz" data-c="'+esc(c)+'" aria-label="'+esc(c)+'を はずす">'+esc(c)+'<i>×</i></button>').join("")+'</div>':'')+
       (n?'<div class="pbgo"><button class="btn big" data-m="all">この '+n+'字で はじめる</button></div>'+
         '<div class="pbsub"><button class="glink" id="pmore">'+(more?"やりかたを とじる":"やりかたを かえる")+'</button><button class="glink" id="pShare">先生：くばる（QR）</button></div>'+
         (more?'<div class="pbbtns">'+PICK_MODES.filter(m=>m[0]!=="all").map(m=>'<button class="btn ghost" data-m="'+m[0]+'">'+m[1]+'だけ</button>').join("")+'</div>':''):'');
     const pm=$("#pmore");if(pm)pm.onclick=()=>{more=!more;sfxTap();bar();};
     const ps=$("#pShare");if(ps)ps.onclick=()=>senseiShare();
+    const pv=$("#pSave");if(pv)pv.onclick=()=>{sfxTap();listSaveDialog(k,lsAfter);};
     const cl=$("#pclr");if(cl)cl.onclick=()=>{undo=k.myList.slice();k.myList=[];save();sfxTap();F.refreshSel();clearTimeout(undoT);undoT=setTimeout(()=>{undo=null;if(currentScreen==="pick"&&!k.myList.length)bar();},7000);};
     pb.querySelectorAll(".fcz").forEach(b=>b.onclick=()=>{const i=k.myList.indexOf(b.dataset.c);if(i>=0)k.myList.splice(i,1);save();sfxTap();F.refreshSel();});
     /* えらんだ字は 2行まで。はみ出したら「ぜんぶ 見る」 */
@@ -4216,7 +4254,7 @@ function pickScreen(tab){
     pb.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{if(!k.myList.length)return;const M=PICK_MODES.find(x=>x[0]===b.dataset.m);walkOne(k.myList[0],M[2],{list:k.myList.slice(),i:0});});
   };
   const F=makeFinder($("#finder"),{pick:true,onChange:()=>{if(k.myList.length)undo=null;bar();}});
-  bar();
+  bar();drawLists();
 }
 /* ---- じの ずかん（版23：字さがしと 同じ しぼりかた。おすと くわしく） ---- */
 function zukanScreen(){
@@ -4227,6 +4265,135 @@ function zukanScreen(){
     '<div class="row center" style="margin-top:12px"><button class="btn ghost" id="zPick">れんしゅうする字を えらぶ</button><button class="btn ghost" id="zCards">ことばカード '+Object.keys(k.cards||{}).length+'まい</button></div></div>',{name:"zukan"});
   makeFinder($("#finder"),{pick:false,onTap:c=>kanjiDetail(c)});
   $("#zCards").onclick=()=>cardScreen();$("#zPick").onclick=()=>pickScreen();
+}
+/* ===================== 名前を つけて ほぞんした リスト（版25） =====================
+   2026-12-12 カワイさん「テスト範囲の字を 名前を つけて 保存」「作ったのに 消えた・保存できなかった、が いちばん困る。絶対に ないように」
+   ・ほかの記録（KEY）とは 別の かぎ（LKEY）に 入れる。55か所ある save() が リストを 上書きする ことは ない
+   ・書く たびに 端末の 中身を 読み直して まぜてから 書く（2つの タブ・画面で ひらいても 片方が 消えない）
+   ・書いたら 読み直して 同じか たしかめる。のこせなければ「ほぞん できなかった」と はっきり 出す（だまって 消えない）
+   ・けす／上書きも すぐには 消さない（del と prev を のこす）。7秒の「もとに もどす」と、けした リストの 一覧から もどせる
+   ・名前は じゆう（20字まで）。アプリが 教科書の 単元名を 入れる ことは しない */
+const LKEY="kanjiMichi.lists.v1",LIST_MAX=20,LIST_NAME_MAX=20,LIST_KEEP_DAYS=60;
+let listMem={v:1,items:[]};
+function listsRead(){try{const s=JSON.parse(localStorage.getItem(LKEY)||"null");if(s&&Array.isArray(s.items))return s;}catch(e){}return null;}
+/* id ごとに 新しい方（up が 大きい方）を のこす。消した印（del）も 1件の 書きかえと して あつかう */
+function listsMerge(a,b){const m={};[a,b].forEach(s=>((s&&s.items)||[]).forEach(x=>{if(!x||!x.id||!Array.isArray(x.ks))return;const o=m[x.id];if(!o||(x.up||0)>(o.up||0))m[x.id]=x;}));return {v:1,items:Object.keys(m).map(i=>m[i])};}
+function listsLoad(){const s=listsRead();if(s)listMem=listsMerge(listMem,s);}
+let listsPersistAsked=false;
+function listsWrite(){
+  try{listMem=listsMerge(listMem,listsRead());
+    const now=Date.now();listMem.items=listMem.items.filter(x=>!x.del||now-(x.up||0)<LIST_KEEP_DAYS*864e5);
+    const txt=JSON.stringify(listMem);localStorage.setItem(LKEY,txt);
+    const ok=localStorage.getItem(LKEY)===txt;
+    if(ok&&!listsPersistAsked){listsPersistAsked=true;try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(e){}}
+    return ok;}catch(e){return false;}
+}
+/* のこせなかった とき：メモリには のこって いるので、この画面を とじなければ 消えない。くばる（QR）で のこす 道も 出す */
+function listsFail(again){
+  modal("ほぞん できませんでした",'<p class="sm">この端末の ほぞんする 場所が いっぱいか、ほぞんが 止められて います（ブラウザの プライベート モード など）。</p>'+
+    '<p class="sm">いま えらんで いる字は 消えて いません。<b>「もう一度」</b>を おすか、<b>「先生：くばる（QR）」</b>で リンクに して のこして ください。</p>',
+    [{t:"もう一度",f:()=>{if(listsWrite()){toast("ほぞんしたよ");again&&again();}else listsFail(again);}},{t:"とじる",ghost:true}],{stay:true});
+}
+function myLists(k,withDel){listsLoad();return listMem.items.filter(x=>x.kid===k.id&&(withDel?x.del:!x.del)).sort((a,b)=>(b.up||0)-(a.up||0));}
+function listById(id){return listMem.items.find(x=>x.id===id)||null;}
+function listDefaultName(){const d=new Date();return (d.getMonth()+1)+"月"+d.getDate()+"日の リスト";}
+function listCleanName(s){return String(s||"").replace(/\s+/g," ").trim().slice(0,LIST_NAME_MAX);}
+function listSameKs(a,b){return a.length===b.length&&a.every((c,i)=>c===b[i]);}
+function listFreeName(k,name){const L=myLists(k);if(!L.some(x=>x.name===name))return name;for(let i=2;i<100;i++){const n=(name.slice(0,LIST_NAME_MAX-4)+"（"+i+"）");if(!L.some(x=>x.name===n))return n;}return name;}
+/* ほぞん本体。つくる／上書き。もどり値＝リスト（のこせなければ null） */
+function listPut(k,name,ks,overId){
+  const now=Date.now();let x;
+  if(overId&&(x=listById(overId))){x.prev={name:x.name,ks:x.ks.slice(),up:x.up};x.name=name;x.ks=ks.slice();x.up=now;x.del=false;}
+  else{x={id:"L"+now.toString(36)+Math.random().toString(36).slice(2,6),kid:k.id,name:name,ks:ks.slice(),at:now,up:now};listMem.items.push(x);}
+  k.listId=x.id;save();
+  return listsWrite()?x:null;
+}
+/* 「名前を つけて ほぞん」 */
+function listSaveDialog(k,after){
+  const ks=(k.myList||[]).slice();if(!ks.length){toast("さきに 字を えらんでね");return;}
+  const cur=k.listId&&listById(k.listId);const curOk=cur&&!cur.del&&cur.kid===k.id;
+  const m=modal("名前を つけて ほぞん",
+    '<div class="kwlist lsprev">'+ks.map(c=>'<span>'+esc(c)+'</span>').join("")+'</div>'+
+    '<label class="sm lslab">名前（'+LIST_NAME_MAX+'字まで・じゆうに）<input class="txt" id="lsName" maxlength="'+LIST_NAME_MAX+'" placeholder="'+esc(listDefaultName())+'"></label>'+
+    '<p class="sm2 mute" style="margin:6px 0 0">この端末の 中に ほぞんします。あとで「ほぞんした リスト」から よびだせます。</p>',
+    [{t:"ほぞんする",keep:true,f:()=>go()},{t:"やめる",ghost:true}],{stay:true});
+  const inp=m.querySelector("#lsName");if(curOk)inp.value=cur.name;
+  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go();}};
+  setTimeout(()=>{try{inp.focus();inp.select();}catch(e){}},30);
+  let busy=false;
+  function done(x,msg,over){busy=false;if(!x){listsFail(()=>after&&after({saved:true}));return;}closeModal();toast(msg);after&&after({saved:x,over:!!over});}
+  function go(){if(busy)return;busy=true;
+    const name=listCleanName(inp.value)||listDefaultName();
+    const same=myLists(k).find(x=>x.name===name);
+    if(same&&listSameKs(same.ks,ks)){k.listId=same.id;save();busy=false;closeModal();toast("「"+name+"」は もう ほぞん してあるよ");after&&after({saved:same});return;}
+    if(same){busy=false;
+      modal("「"+name+"」は もう あります",'<p class="sm">前の 字（'+same.ks.length+'字）：</p><div class="kwlist lsprev">'+same.ks.map(c=>'<span>'+esc(c)+'</span>').join("")+'</div>'+
+        '<p class="sm">上書きしても、すぐあとなら「もとに もどす」で 前の字に もどせます。</p>',
+        [{t:"上書きする",f:()=>done(listPut(k,name,ks,same.id),"「"+name+"」を 上書きしたよ（"+ks.length+"字）",true)},
+         {t:"べつの 名前で",f:()=>{const n2=listFreeName(k,name);done(listPut(k,n2,ks),"「"+n2+"」で ほぞんしたよ（"+ks.length+"字）");}},
+         {t:"やめる",ghost:true}],{stay:true});return;}
+    if(myLists(k).length>=LIST_MAX){busy=false;modal("ほぞんは "+LIST_MAX+"こ まで",'<p class="sm">「ほぞんした リスト」の「…」から、つかわない リストを けしてから ほぞんしてね。いま えらんでいる字は 消えて いません。</p>',[{t:"わかった"}]);return;}
+    done(listPut(k,name,ks),"「"+name+"」を ほぞんしたよ（"+ks.length+"字）");
+  }
+}
+/* よびだす：いまの字が ほぞんされて いなければ 先に きく（えらんだ字を だまって 消さない） */
+function listLoad(k,x,after){
+  const cur=(k.myList||[]).slice(),pid=k.listId||null;
+  const doIt=()=>{k.myList=x.ks.slice();k.listId=x.id;save();sfxTap();toast("「"+x.name+"」を よびだしたよ（"+x.ks.length+"字）");after&&after({prev:cur,prevId:pid});};
+  const saved=!cur.length||listSameKs(cur,x.ks)||myLists(k).some(y=>listSameKs(y.ks,cur));
+  if(saved){doIt();return;}
+  modal("いま えらんでいる "+cur.length+"字は ほぞん していません",'<div class="kwlist lsprev">'+cur.map(c=>'<span>'+esc(c)+'</span>').join("")+'</div>'+
+    '<p class="sm">「'+esc(x.name)+'」を よびだすと、この字は えらんだ字から はずれます。</p>',
+    [{t:"ほぞんしてから よびだす",f:()=>listSaveDialog(k,()=>doIt())},{t:"ほぞんせずに よびだす",f:doIt},{t:"やめる",ghost:true}],{stay:true});
+}
+/* 「…」：よびだす・名前を かえる・けす */
+function listMenu(k,x,redraw){
+  const m=modal(x.name,'<div class="kwlist lsprev">'+x.ks.map(c=>'<span>'+esc(c)+'</span>').join("")+'</div>'+
+    '<label class="sm lslab">名前を かえる<input class="txt" id="lmName" maxlength="'+LIST_NAME_MAX+'"></label>',
+    [{t:"よびだす",f:()=>listLoad(k,x,redraw)},{t:"名前を かえる",keep:true,f:()=>rename()},{t:"けす",cls:"danger",f:()=>del()},{t:"とじる",ghost:true}],{stay:true});
+  const inp=m.querySelector("#lmName");inp.value=x.name;inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();rename();}};
+  function rename(){const n=listCleanName(inp.value);if(!n){toast("名前を 入れてね");return;}
+    if(n===x.name){closeModal();return;}
+    if(myLists(k).some(y=>y.id!==x.id&&y.name===n)){toast("「"+n+"」は もう あります");return;}
+    x.prev={name:x.name,ks:x.ks.slice(),up:x.up};x.name=n;x.up=Date.now();
+    if(!listsWrite()){listsFail(redraw);return;}closeModal();toast("名前を「"+n+"」に したよ");redraw&&redraw();}
+  function del(){
+    modal("「"+x.name+"」を けしますか",'<p class="sm">'+x.ks.length+'字の リストです。けしても '+LIST_KEEP_DAYS+'日の あいだは「けした リスト」から もどせます。</p>',
+      [{t:"けす",cls:"danger",f:()=>{x.del=true;x.up=Date.now();if(k.listId===x.id)k.listId=null;save();
+        if(!listsWrite()){listsFail(redraw);return;}redraw&&redraw({undoDel:x.id});}},{t:"やめる",ghost:true}],{stay:true});}
+}
+function listRestore(k,id){const x=listById(id);if(!x)return false;x.del=false;x.up=Date.now();return listsWrite();}
+/* 上書きを もとに もどす（prev に 入れて ある 前の字へ） */
+function listUndoOver(id){const x=listById(id);if(!x||!x.prev)return false;const p=x.prev;x.prev={name:x.name,ks:x.ks.slice(),up:x.up};x.name=p.name;x.ks=p.ks.slice();x.up=Date.now();return listsWrite();}
+/* けした リストの 一覧（もどす） */
+function listTrash(k,redraw){
+  const L=myLists(k,true);
+  const m=modal("けした リスト",L.length?'<p class="sm2 mute" style="margin:0 0 8px">けしてから '+LIST_KEEP_DAYS+'日の あいだ もどせます。</p><div class="lstrash">'+L.map(x=>'<div class="lsrow"><div><b>'+esc(x.name)+'</b><small class="mute"> '+x.ks.length+'字</small><div class="lsks">'+esc(x.ks.join(""))+'</div></div><button class="btn ghost" data-r="'+esc(x.id)+'">もどす</button></div>').join("")+'</div>':'<p class="sm">けした リストは ありません。</p>',[{t:"とじる",ghost:true}],{stay:true});
+  m.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{if(myLists(k).length>=LIST_MAX){toast("ほぞんは "+LIST_MAX+"こ まで。どれかを けしてね");return;}
+    const x=listById(b.dataset.r);if(x&&myLists(k).some(y=>y.name===x.name))x.name=listFreeName(k,x.name);
+    if(!listRestore(k,b.dataset.r)){listsFail();return;}closeModal();toast("「"+(x?x.name:"")+"」を もどしたよ");redraw&&redraw();});
+}
+/* 先生の リンク（QR）で とどいた字も ほぞんした リストに 入れる（同じ名前・同じ字なら ふやさない） */
+function listFromSensei(k,ks,t){
+  const name=listCleanName(t)||("先生の字 "+listDefaultName().replace("の リスト",""));
+  const L=myLists(k);const same=L.find(x=>listSameKs(x.ks,ks)&&(x.name===name||!t));
+  if(same){k.listId=same.id;return same;}
+  if(L.length>=LIST_MAX)return null;
+  return listPut(k,listFreeName(k,name),ks);
+}
+/* ほかの タブで 書きかわったら 取りこむ */
+try{addEventListener("storage",e=>{if(e.key===LKEY){listsLoad();if(typeof currentScreen!=="undefined"&&currentScreen==="pick"&&window.__listsRedraw)window.__listsRedraw();}});}catch(e){}
+/* 選ぶ画面の「ほぞんした リスト」の 列 */
+function listsStrip(root,k,onPick){
+  const L=myLists(k),T=myLists(k,true);
+  if(!L.length&&!T.length){root.innerHTML="";root.hidden=true;return;}
+  root.hidden=false;
+  root.innerHTML='<div class="lshead"><b>ほぞんした リスト</b><small class="mute">'+L.length+'/'+LIST_MAX+'</small>'+(T.length?'<button class="glink" id="lsTrash">けした リスト（'+T.length+'）</button>':'')+'</div>'+
+    (L.length?'<div class="fsw lsw"><div class="fs1 fsrow lsrow1">'+L.map(x=>'<div class="lchip'+(k.listId===x.id?' on':'')+'" data-id="'+esc(x.id)+'"><button class="lcb" data-id="'+esc(x.id)+'"><b>'+esc(x.name)+'</b><small>'+x.ks.length+'字　'+esc(x.ks.slice(0,6).join(""))+(x.ks.length>6?'…':'')+'</small></button><button class="lcm" data-id="'+esc(x.id)+'" aria-label="'+esc(x.name)+'の メニュー">…</button></div>').join("")+'</div><button class="fsl" hidden aria-label="まえへ">‹</button><button class="fsr" hidden aria-label="つぎへ">›</button></div>':'');
+  const w=root.querySelector(".lsw");if(w)stripArrows(w);
+  root.querySelectorAll(".lcb").forEach(b=>b.onclick=()=>{const x=listById(b.dataset.id);if(x)onPick("load",x);});
+  root.querySelectorAll(".lcm").forEach(b=>b.onclick=()=>{const x=listById(b.dataset.id);if(x)onPick("menu",x);});
+  const tr=root.querySelector("#lsTrash");if(tr)tr.onclick=()=>onPick("trash");
 }
 /* ===================== おうちの人の画面（通級の先生も同じ） ===================== */
 let pinFail=0,pinLockUntil=0;
