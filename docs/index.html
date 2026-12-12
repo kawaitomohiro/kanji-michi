@@ -525,6 +525,9 @@ html[data-ui="chic"] .fchip,html[data-ui="chic"] .fallsel{border-radius:8px}
 .lstrash{display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow:auto}
 .lsrow{display:flex;align-items:center;gap:10px;justify-content:space-between;border:2px solid var(--line);border-radius:12px;padding:8px 10px}.lsks{font-family:var(--kanji);font-size:.85em;word-break:break-all}
 .testpick .tlsh{margin-top:12px}
+.lshead #lsOut{margin-left:auto}.lshead #lsOut+#lsTrash{margin-left:0}
+.lxlist{display:flex;flex-direction:column;gap:4px;max-height:28vh;overflow:auto;margin:0 0 8px}.lxrow{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-size:.9em}.lxrow input{width:22px;height:22px;flex:none}
+.sqr[hidden]{display:none}
 @media (max-width:520px){.lchip{max-width:250px}.lcb b{max-width:180px}.lsave{font-size:.6em;padding:4px 10px;min-height:34px}.lsave .lsl{display:none}}
 .lsundo{width:max-content}.lsundo span{flex:1 1 auto}
 @media (max-width:520px){.lsundo{width:calc(100vw - 24px);gap:8px;padding:6px 6px 6px 14px}.lsundo .btn{font-size:.78em;padding:0 12px;min-height:40px}.pbtop{gap:6px}.pbtop .glink{font-size:.78em;padding:4px 2px}}
@@ -3493,7 +3496,7 @@ function goHome(){
   h+='</div>'+practiceCard(k)+'<div class="card">'+roadHTML(k)+'</div>';
   h+='<div class="row center" style="margin-top:4px"><button class="btn ghost" id="zukBtn">じの ずかん</button><button class="btn ghost" id="cardBtn">ことばカード</button><button class="btn ghost" id="budBtn">なかま</button><button class="btn ghost" id="lookBtn">みため</button>'+(store.kids.length>1?'<button class="btn ghost" id="swBtn">'+esc(k.name)+' をかえる</button>':'')+'</div>';
   setView(h,{home:true,name:"home"});dotsHTML();
-  later(()=>senseiArrive(),300);   /* 先生の字の リンクで ひらいたら（2026-11-03） */
+  later(()=>{if(!senseiArrive())listsArrive();},300);   /* 先生の字の リンクで ひらいたら（2026-11-03） */
   view().querySelectorAll(".kcard").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(k.today.list[i].done){kanjiDetail(k.today.list[i].c);return;}startChar(i);});
   const sb=$("#startBtn");if(sb)sb.onclick=()=>startChar(nextI);
   const st=$("#stopBtn");if(st)st.onclick=()=>endScreen(false);
@@ -4278,11 +4281,15 @@ let listMem={v:1,items:[]};
 function listsRead(){try{const s=JSON.parse(localStorage.getItem(LKEY)||"null");if(s&&Array.isArray(s.items))return s;}catch(e){}return null;}
 /* id ごとに 新しい方（up が 大きい方）を のこす。消した印（del）も 1件の 書きかえと して あつかう */
 function listsMerge(a,b){const m={};[a,b].forEach(s=>((s&&s.items)||[]).forEach(x=>{if(!x||!x.id||!Array.isArray(x.ks))return;const o=m[x.id];if(!o||(x.up||0)>(o.up||0))m[x.id]=x;}));return {v:1,items:Object.keys(m).map(i=>m[i])};}
-function listsLoad(){const s=listsRead();if(s)listMem=listsMerge(listMem,s);}
+/* 端末の 中身を とりこむ。listMem と その items と 中の 1件1件は 入れかえない（とちゅうで つかんだ 入れ物が 古く ならない） */
+function listsAbsorb(s){if(!s)return;const r=listsMerge(listMem,s);const byId={};listMem.items.forEach(x=>{byId[x.id]=x;});
+  const next=r.items.map(x=>{const o=byId[x.id];if(o&&o!==x){Object.keys(o).forEach(q=>{delete o[q];});Object.assign(o,JSON.parse(JSON.stringify(x)));return o;}return o||x;});
+  listMem.items.length=0;next.forEach(x=>listMem.items.push(x));}
+function listsLoad(){listsAbsorb(listsRead());}
 let listsPersistAsked=false;
 function listsWrite(){
-  try{listMem=listsMerge(listMem,listsRead());
-    const now=Date.now();listMem.items=listMem.items.filter(x=>!x.del||now-(x.up||0)<LIST_KEEP_DAYS*864e5);
+  try{listsAbsorb(listsRead());
+    const now=Date.now();const keep=listMem.items.filter(x=>!x.del||now-(x.up||0)<LIST_KEEP_DAYS*864e5);listMem.items.length=0;keep.forEach(x=>listMem.items.push(x));
     const txt=JSON.stringify(listMem);localStorage.setItem(LKEY,txt);
     const ok=localStorage.getItem(LKEY)===txt;
     if(ok&&!listsPersistAsked){listsPersistAsked=true;try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(e){}}
@@ -4388,12 +4395,82 @@ function listsStrip(root,k,onPick){
   const L=myLists(k),T=myLists(k,true);
   if(!L.length&&!T.length){root.innerHTML="";root.hidden=true;return;}
   root.hidden=false;
-  root.innerHTML='<div class="lshead"><b>ほぞんした リスト</b><small class="mute">'+L.length+'/'+LIST_MAX+'</small>'+(T.length?'<button class="glink" id="lsTrash">けした リスト（'+T.length+'）</button>':'')+'</div>'+
+  root.innerHTML='<div class="lshead"><b>ほぞんした リスト</b><small class="mute">'+L.length+'/'+LIST_MAX+'</small>'+(L.length?'<button class="glink" id="lsOut">書き出す・ほかの 端末へ</button>':'')+(T.length?'<button class="glink" id="lsTrash">けした リスト（'+T.length+'）</button>':'')+'</div>'+
     (L.length?'<div class="fsw lsw"><div class="fs1 fsrow lsrow1">'+L.map(x=>'<div class="lchip'+(k.listId===x.id?' on':'')+'" data-id="'+esc(x.id)+'"><button class="lcb" data-id="'+esc(x.id)+'"><b>'+esc(x.name)+'</b><small>'+x.ks.length+'字　'+esc(x.ks.slice(0,6).join(""))+(x.ks.length>6?'…':'')+'</small></button><button class="lcm" data-id="'+esc(x.id)+'" aria-label="'+esc(x.name)+'の メニュー">…</button></div>').join("")+'</div><button class="fsl" hidden aria-label="まえへ">‹</button><button class="fsr" hidden aria-label="つぎへ">›</button></div>':'');
   const w=root.querySelector(".lsw");if(w)stripArrows(w);
   root.querySelectorAll(".lcb").forEach(b=>b.onclick=()=>{const x=listById(b.dataset.id);if(x)onPick("load",x);});
   root.querySelectorAll(".lcm").forEach(b=>b.onclick=()=>{const x=listById(b.dataset.id);if(x)onPick("menu",x);});
   const tr=root.querySelector("#lsTrash");if(tr)tr.onclick=()=>onPick("trash");
+  const ox=root.querySelector("#lsOut");if(ox)ox.onclick=()=>listsExport(k);
+}
+/* ===================== リストを リンク・QRで 書き出す／ほかの 端末で もどす（版26） =====================
+   2026-12-12 カワイさん「はい、作って」（ほかの端末・ブラウザの データ消去・iPadの Safari でも もどせるように）
+   ・リンク ?L=… に リストを つめる。字は 1026字の 番号（2文字）、名前は UTF-8 を base64url。さいごに 長さと しるし（切れていたら 入れない）
+   ・ひらいた 端末では「入れますか」と 聞いてから 入れる。いまの リストは 消さない。同じ名前・同じ字は ふやさない
+   ・★13：URLや 正規表現に スラッシュ2つを 並べない（split/join で 置きかえる） */
+const LB64="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+let LALL=null;
+function lAll(){if(!LALL){const s={};GRADES.forEach(g=>gradeChars(g).forEach(c=>{s[c]=1;}));LALL=Object.keys(s).sort((a,b)=>a.codePointAt(0)-b.codePointAt(0));}return LALL;}
+function lEncKs(ks){const A=lAll();return ks.map(c=>{const i=A.indexOf(c);return i<0?"":LB64[i>>6]+LB64[i&63];}).join("");}
+function lDecKs(s){const A=lAll();const o=[];if(s.length%2)return null;for(let i=0;i<s.length;i+=2){const a=LB64.indexOf(s[i]),b=LB64.indexOf(s[i+1]);if(a<0||b<0)return null;const c=A[a*64+b];if(!c)return null;if(o.indexOf(c)<0)o.push(c);}return o;}
+function lEncName(n){const u=new TextEncoder().encode(n);let bin="";u.forEach(x=>{bin+=String.fromCharCode(x);});return btoa(bin).split("+").join("-").split("/").join("_").split("=").join("");}
+function lDecName(s){try{let t=s.split("-").join("+").split("_").join("/");while(t.length%4)t+="=";const bin=atob(t);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder("utf-8",{fatal:true}).decode(u);}catch(e){return null;}}
+function lSum(s){let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%4096;return LB64[h>>6]+LB64[h&63];}
+function listsPack(L){const body=L.map(x=>lEncName(x.name)+"~"+lEncKs(x.ks)).join(".");return "1."+L.length+"."+body+"."+lSum(body);}
+function listsUnpack(v){
+  const p=String(v||"").split(".");if(p.length<4||p[0]!=="1")return null;
+  const n=+p[1],sum=p[p.length-1],body=p.slice(2,-1).join(".");
+  if(lSum(body)!==sum||p.length-3!==n)return null;
+  const out=[];for(const e of p.slice(2,-1)){const q=e.split("~");if(q.length!==2)return null;const name=lDecName(q[0]),ks=lDecKs(q[1]);if(name==null||!ks||!ks.length)return null;out.push({name:listCleanName(name)||listDefaultName(),ks:ks.slice(0,30)});}
+  return out;
+}
+function listsURL(L){return senseiBase()+"?L="+listsPack(L);}
+/* 書き出す：えらんだ リストを リンクと QR に */
+function listsExport(k){
+  const L=myLists(k);if(!L.length){toast("ほぞんした リストが ありません");return;}
+  const on={};L.forEach(x=>{on[x.id]=true;});
+  const m=modal("リストを 書き出す（ほかの 端末へ）",
+    '<p class="sm" style="margin:0 0 8px">この リンク（QR）を ほかの 端末で ひらくと、えらんだ リストが その端末に 入ります。<b>メモや ブックマークに のこして おくと、記録が 消えても もどせます。</b></p>'+
+    '<div class="lxlist">'+L.map(x=>'<label class="lxrow"><input type="checkbox" data-id="'+esc(x.id)+'" checked><span><b>'+esc(x.name)+'</b><small class="mute"> '+x.ks.length+'字</small></span></label>').join("")+'</div>'+
+    '<div class="sqr" id="lxQr"></div><p class="sm2 mute" id="lxNote" style="margin:4px 0 6px"></p>'+
+    '<div class="row" style="gap:8px;align-items:center"><input class="txt" id="lxUrl" readonly style="flex:1;min-width:0;max-width:none;font-size:.8em"><button class="btn" id="lxCopy">コピー</button></div>'+
+    '<p class="sm2 mute" style="margin-top:8px">サーバーには 何も のこりません。リンクの 中に 字と 名前が 入って います。</p>',
+    [{t:"とじる",ghost:true}],{stay:true});
+  const draw=()=>{const S=L.filter(x=>on[x.id]);const url=S.length?listsURL(S):"";m.querySelector("#lxUrl").value=url;
+    let qr="";if(S.length&&url.length<=1200){try{const q=qrcode(0,"L");q.addData(url);q.make();qr=q.createSvgTag({cellSize:4,margin:4,scalable:true});}catch(e){qr="";}}
+    m.querySelector("#lxQr").innerHTML=qr;m.querySelector("#lxQr").hidden=!qr;
+    m.querySelector("#lxNote").textContent=!S.length?"リストを 1つ 以上 えらんでね":qr?S.length+"こ の リスト・ほかの 端末の カメラで よみとれます":"字が 多いので QRに できません（よみとりにくく なるため）。リンクを コピーするか、えらぶ リストを へらしてね";
+    window.__lx={url,n:S.length,qr:!!qr};};
+  m.querySelectorAll(".lxrow input").forEach(c=>c.onchange=()=>{on[c.dataset.id]=c.checked;draw();});
+  m.querySelector("#lxCopy").onclick=()=>{const u=m.querySelector("#lxUrl");if(!u.value)return;u.select();let ok=false;
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u.value).then(()=>toast("コピーしました"),()=>toast("リンクを えらんで コピーしてください"));ok=true;}}catch(e){}
+    if(!ok){try{ok=document.execCommand("copy");}catch(e){}toast(ok?"コピーしました":"リンクを えらんで コピーしてください");}};
+  draw();
+}
+/* リンクで ひらいたら：聞いてから 入れる（1回の ひらきで 1回だけ） */
+let listsArrDone=false;
+function listsArrive(){
+  if(listsArrDone)return false;const p=senseiParam();if(!p||!p.L)return false;
+  const k=kid();if(!k)return false;listsArrDone=true;
+  const L=listsUnpack(p.L);
+  if(!L){modal("リストを 入れられません",'<p class="sm">リンクが とちゅうで 切れて いるようです。書き出した 端末で、もう一度 リンクを コピーするか QRを よみとって ください。この端末の 記録は そのままです。</p>',[{t:"とじる"}]);return true;}
+  const m=modal("リストが とどいたよ（"+L.length+"こ）",'<p class="sm" style="margin:0 0 8px">「'+esc(k.name)+'」の「ほぞんした リスト」に 入れますか。いまの リストは 消えません。</p>'+
+    '<div class="lstrash">'+L.map(x=>'<div class="lsrow"><div><b>'+esc(x.name)+'</b><small class="mute"> '+x.ks.length+'字</small><div class="lsks">'+esc(x.ks.join(""))+'</div></div></div>').join("")+'</div>',
+    [{t:"入れる",keep:true,f:()=>go()},{t:"やめる",ghost:true}],{stay:true});
+  let busy=false;
+  function go(){if(busy)return;busy=true;
+    let add=0,had=0;const over=[];
+    L.forEach(x=>{const cur=myLists(k);if(cur.some(y=>y.name===x.name&&listSameKs(y.ks,x.ks))){had++;return;}
+      if(cur.length>=LIST_MAX){over.push(x.name);return;}
+      /* 名前を 先に きめる（listFreeName は 端末を 読み直して listMem を 入れかえる。先に items を つかむと 古い 入れ物に 入って 消える） */
+      const nm=listFreeName(k,x.name),it={id:"L"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kid:k.id,name:nm,ks:x.ks.slice(),at:Date.now(),up:Date.now()};listMem.items.push(it);add++;});
+    if(add&&!listsWrite()){busy=false;listsFail(()=>{closeModal();});return;}
+    closeModal();
+    modal("リストを 入れたよ",'<p class="sm">入れた：<b>'+add+'こ</b>'+(had?'　もう あった：'+had+'こ':'')+'</p>'+
+      (over.length?'<p class="sm">「ほぞんした リスト」が '+LIST_MAX+'こで いっぱいなので、入らなかった リストが あります：'+esc(over.join("、"))+'。<br>つかわない リストを けしてから、もう一度 リンクを ひらいてね。</p>':''),
+      [{t:"えらぶ 画面へ",f:()=>pickScreen()},{t:"とじる",ghost:true}]);
+    window.__listsArr={add,had,over:over.length};}
+  return true;
 }
 /* ===================== おうちの人の画面（通級の先生も同じ） ===================== */
 let pinFail=0,pinLockUntil=0;
